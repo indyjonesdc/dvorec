@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dvorec — tenisová turnajová platforma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --court:#0d4f3c;
+  --court-line:#e8e4d8;
+  --clay:#c8623a;
+  --clay-dark:#a04e2d;
+  --cream:#f5f1e8;
+  --cream-dark:#ebe5d6;
+  --ink:#1a2420;
+  --ink-soft:#52605a;
+  --line:#d8d2c3;
+  --connector:#c9d2cb;
+  --white:#fffdf8;
+  --accent:#d4a017;
+  --shadow:0 2px 12px rgba(13,79,60,.08);
+  --shadow-lg:0 8px 32px rgba(13,79,60,.14);
+  --radius:14px;
+  --radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;line-height:1.1}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* ===== HEADER ===== */
+header{position:sticky;top:0;z-index:100;background:rgba(245,241,232,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:32px}
+.logo{font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--court);display:flex;align-items:center;gap:9px;letter-spacing:-.5px}
+.logo .ball{width:22px;height:22px;border-radius:50%;background:var(--accent);position:relative;flex-shrink:0;box-shadow:inset -3px -3px 0 rgba(0,0,0,.08)}
+.logo .ball::before{content:'';position:absolute;inset:0;border-radius:50%;background:
+  radial-gradient(circle at 30% 30%, transparent 60%, transparent 60%);
+  border:1.5px solid rgba(255,255,255,.5);clip-path:polygon(0 20%,100% 20%,100% 80%,0 80%)}
+.nav-links{display:flex;gap:6px;margin-left:auto;align-items:center}
+.nav-links a{padding:8px 15px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;color:var(--ink-soft);transition:.2s}
+.nav-links a:hover{background:var(--cream-dark);color:var(--ink)}
+.nav-links a.active{background:var(--court);color:var(--white)}
+.btn-login{background:none;border:1.5px solid var(--court);color:var(--court);padding:8px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;transition:.2s}
+.btn-login:hover{background:var(--court);color:var(--white)}
+.menu-toggle{display:none;background:none;border:none;font-size:26px;color:var(--court)}
+
+.page{display:none;max-width:1200px;margin:0 auto;padding:0 24px}
+.page.active{display:block;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== HERO ===== */
+.hero{position:relative;padding:90px 24px 100px;text-align:center;overflow:hidden;max-width:1200px;margin:0 auto}
+.hero::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;height:480px;background:var(--court);border-radius:50%;opacity:.04;z-index:0}
+.hero-tag{position:relative;z-index:1;display:inline-block;background:var(--cream-dark);color:var(--court);padding:6px 16px;border-radius:30px;font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:24px}
+.hero h1{position:relative;z-index:1;font-size:clamp(40px,7vw,76px);font-weight:600;letter-spacing:-2px;margin-bottom:20px}
+.hero h1 em{font-style:italic;color:var(--clay)}
+.hero p{position:relative;z-index:1;font-size:19px;color:var(--ink-soft);max-width:560px;margin:0 auto 36px}
+.hero-actions{position:relative;z-index:1;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--court);color:var(--white);border:none;padding:15px 30px;border-radius:var(--radius-sm);font-size:16px;font-weight:500;transition:.25s;box-shadow:var(--shadow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-ghost{background:var(--white);color:var(--ink);border:1.5px solid var(--line);padding:15px 30px;border-radius:var(--radius-sm);font-size:16px;font-weight:500;transition:.25s}
+.btn-ghost:hover{border-color:var(--court);color:var(--court)}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding:20px 0 90px}
+.feature{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;transition:.25s}
+.feature:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:transparent}
+.feature .ic{width:46px;height:46px;border-radius:12px;background:var(--cream-dark);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+.feature h3{font-size:20px;margin-bottom:8px}
+.feature p{font-size:14px;color:var(--ink-soft)}
+.feature .pro{display:inline-block;margin-top:12px;font-size:11px;font-weight:600;color:var(--accent);background:#fdf6e3;padding:3px 9px;border-radius:20px;letter-spacing:.5px}
+
+/* ===== SECTION HEADINGS ===== */
+.sec-head{padding:50px 0 28px}
+.sec-head .eyebrow{font-size:13px;font-weight:600;color:var(--clay);letter-spacing:1px;text-transform:uppercase}
+.sec-head h2{font-size:clamp(30px,5vw,46px);font-weight:600;letter-spacing:-1px;margin-top:6px}
+.sec-head p{color:var(--ink-soft);margin-top:10px;max-width:560px}
+
+/* ===== TOOLBAR ===== */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:28px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.3px}
+.field input,.field select,.field textarea{padding:10px 13px;border:1.5px solid var(--line);border-radius:var(--radius-sm);font-size:14px;background:var(--white);transition:.2s;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--court)}
+.field textarea{resize:vertical;min-height:90px;line-height:1.5}
+.field.grow{flex:1;min-width:200px}
+.btn-sm{background:var(--court);color:var(--white);border:none;padding:11px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;transition:.2s;white-space:nowrap}
+.btn-sm:hover{background:#0a3e30}
+.btn-sm.alt{background:var(--clay)}
+.btn-sm.alt:hover{background:var(--clay-dark)}
+.btn-sm.outline{background:none;border:1.5px solid var(--line);color:var(--ink-soft)}
+.btn-sm.outline:hover{border-color:var(--court);color:var(--court)}
+.checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);padding-bottom:10px}
+.checkbox-row input{width:16px;height:16px;accent-color:var(--court)}
+
+/* ===== BRACKET ===== */
+.bracket-wrap{overflow-x:auto;padding:6px 0 16px}
+.bracket{display:flex;gap:34px;min-width:max-content;padding:4px 2px}
+.round{display:flex;flex-direction:column;min-width:182px}
+.round-title{font-size:11px;font-weight:700;color:var(--clay);letter-spacing:.8px;text-transform:uppercase;text-align:center;margin-bottom:10px;padding:5px 0;background:var(--cream-dark);border-radius:30px}
+.matches{flex:1;display:flex;flex-direction:column}
+.match{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.card{position:relative;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--white);box-shadow:var(--shadow);transition:.18s}
+.card .slot:first-child{border-top-left-radius:9px;border-top-right-radius:9px}
+.card .slot:last-child{border-bottom-left-radius:9px;border-bottom-right-radius:9px}
+.match.editable{cursor:pointer}
+.match.editable:hover .card{border-color:var(--court);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+/* spojnice mezi zápasy */
+.round:not(:last-of-type) .match::before{content:'';position:absolute;left:100%;top:50%;width:17px;height:2px;background:var(--connector)}
+.round:not(:last-of-type) .matches>.match:nth-child(odd)::after{content:'';position:absolute;left:calc(100% + 17px);top:50%;width:2px;height:50%;background:var(--connector)}
+.round:not(:last-of-type) .matches>.match:nth-child(even)::after{content:'';position:absolute;left:calc(100% + 17px);bottom:50%;width:2px;height:50%;background:var(--connector)}
+.round:not(:first-of-type) .card::before{content:'';position:absolute;right:100%;top:50%;width:17px;height:2px;background:var(--connector);z-index:1}
+.bracket-note{font-size:13px;color:var(--ink-soft);margin:-2px 0 10px}
+.seed{flex-shrink:0;font-size:10px;font-weight:700;color:var(--ink-soft);background:var(--cream-dark);border-radius:5px;padding:2px 5px;min-width:24px;text-align:center;letter-spacing:.3px}
+.slot .pname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .score{flex-shrink:0;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--ink-soft);font-weight:600;font-size:12px}
+.slot .score sup{font-size:8px;font-weight:600;margin-left:1px;letter-spacing:0}
+.step-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--court);color:#fff;font-size:11px;font-weight:700;margin-right:6px}
+.groups-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:24px}
+.group-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.group-card .ghead{padding:13px 18px;background:var(--court);color:var(--cream);display:flex;align-items:center;justify-content:space-between}
+.group-card .ghead h3{font-size:17px;color:var(--cream)}
+.group-card .ghead .gcnt{font-size:12px;opacity:.8}
+.gstand{width:100%;border-collapse:collapse;font-size:13px}
+.gstand th{text-align:left;padding:8px 12px;font-size:10px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line)}
+.gstand th.n,.gstand td.n{text-align:center}
+.gstand td{padding:8px 12px;border-bottom:1px solid var(--line)}
+.gstand tr:last-child td{border-bottom:none}
+.gstand .qg{border-left:3px solid var(--accent)}
+.gstand .qs{border-left:3px solid #9aa3a8}
+.gstand .pos{font-weight:600;width:22px;color:var(--ink-soft)}
+.gfix{padding:6px 0 10px}
+.gfix .gm{display:flex;align-items:center;gap:8px;padding:8px 18px;font-size:13px;cursor:pointer;transition:.15s}
+.gfix .gm:hover{background:var(--cream)}
+.gfix .gm .nm{flex:1}
+.gfix .gm .nm.r{text-align:right}
+.gfix .gm .res{font-size:12px;color:var(--ink-soft);min-width:54px;text-align:center;font-weight:600}
+.gfix .gm .res.todo{color:var(--clay);font-weight:500}
+.qual-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);margin:4px 0 22px}
+.qual-legend span{display:flex;align-items:center;gap:7px}
+.qual-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.big-cta{background:var(--clay);color:#fff;border:none;padding:14px 26px;border-radius:var(--radius-sm);font-size:15px;font-weight:500;transition:.2s;box-shadow:var(--shadow)}
+.big-cta:hover{background:var(--clay-dark);transform:translateY(-1px)}
+.big-cta:disabled{background:var(--line);color:var(--ink-soft);cursor:not-allowed;box-shadow:none;transform:none}
+.wave-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px}
+.wave-head{background:var(--cream-dark);padding:9px 18px;font-size:13px;font-weight:700;color:var(--court);letter-spacing:.3px}
+.court-row{display:flex;align-items:center;gap:14px;padding:11px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s}
+.court-row:last-child{border-bottom:none}
+.court-row:hover{background:var(--cream)}
+.court-no{flex-shrink:0;font-size:12px;font-weight:700;color:#fff;background:var(--clay);border-radius:6px;padding:3px 9px;min-width:64px;text-align:center}
+.cmatch{flex:1;font-size:14px}
+.cres{font-size:13px;color:var(--ink-soft);font-weight:600;min-width:90px;text-align:right}
+.cres.todo{color:var(--clay)}
+.print-only-title{display:none}
+@media print{
+  @page{size:landscape;margin:9mm}
+  html,body{background:#fff !important}
+  body.printmode > *{display:none !important}
+  body.printmode > #printTmp{display:block !important;position:static}
+  #printTmp .print-only-title{display:block;margin:0 0 14px;border-bottom:2px solid var(--court);padding-bottom:9px}
+  #printTmp .print-only-title h1{font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:var(--court)}
+  #printTmp .print-only-title .psub{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  #printTmp button,#printTmp .qual-legend,#printTmp .bracket-note,#printTmp #groupActions,#printTmp .noprint{display:none !important}
+  #printTmp .sec-head{padding:10px 0 6px;break-after:avoid}
+  #printTmp .sec-head .eyebrow{display:none}
+  #printTmp .sec-head p{display:none}
+  /* tabulky a karty držet pohromadě, nikdy nerozdělit */
+  .groups-grid{grid-template-columns:repeat(2,1fr) !important;gap:10px}
+  .group-card,.wave-card,.bracket-block{break-inside:avoid;page-break-inside:avoid}
+  .group-card,.wave-card,.card{box-shadow:none !important}
+  .group-card,.card{border:1px solid #999}
+  .group-card .ghead,.slot.winner,.slot.winner-s,.champ,.champ.silver,.bracket-heading::before,.seed,.court-no{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* pavouk se automaticky zmenší v JS, ať se vejde na jednu stránku */
+  .bracket-heading{font-size:16px;margin-top:6px}
+  /* spojnice pavouka — vynutit tisk barvy (jinak je prohlížeč zahodí) */
+  .round:not(:last-of-type) .match::before,
+  .round:not(:last-of-type) .matches>.match:nth-child(odd)::after,
+  .round:not(:last-of-type) .matches>.match:nth-child(even)::after,
+  .round:not(:first-of-type) .card::before{background:#9aa39c !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bracket-block + .bracket-block{page-break-before:always}
+}
+.slot{display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:13px;font-weight:500;transition:.15s;border-bottom:1px solid var(--line);min-height:20px}
+.slot:last-child{border-bottom:none}
+.slot.winner{background:var(--court);color:var(--white)}
+.slot.winner .seed{background:rgba(255,255,255,.22);color:#fff}
+.slot.winner .score{color:rgba(255,255,255,.85)}
+.slot.empty{color:#b5b0a2;font-style:italic;font-weight:400}
+.slot input.seedname{border:none;background:transparent;font-size:13px;font-weight:500;width:100%;color:inherit;font-family:inherit;padding:0}
+.slot input.seedname:focus{outline:none}
+.champ{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#3d2e00;padding:13px 22px;border-radius:var(--radius);font-weight:600;font-size:16px;margin-top:18px;box-shadow:var(--shadow)}
+.champ.silver{background:#c2c9cd;color:#34403f}
+.bracket-block{margin-bottom:26px}
+.bracket-heading{font-size:21px;margin:22px 0 2px;display:flex;align-items:center;gap:9px}
+.bracket-heading::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:inset -2px -2px 0 rgba(0,0,0,.12)}
+.bracket-heading.silver::before{background:#9aa3a8}
+.slot.winner-s{background:#7c878d;color:#fff}
+.slot.winner-s .seed{background:rgba(255,255,255,.22);color:#fff}
+.slot.winner-s .score{color:rgba(255,255,255,.85)}
+.slot.blankline{min-height:26px}
+.slot.blankline .pname:empty{border-bottom:1px dotted #bcb4a3;align-self:stretch}
+.scoreboxes{display:flex;gap:3px;flex-shrink:0;margin-left:auto;padding-left:8px}
+.sbox{width:15px;height:17px;border:1px solid #c4bdac;border-radius:3px}
+.segmented{display:inline-flex;gap:4px;background:#e8e2d4;border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 18px}
+.segmented .seg{border:none;background:transparent;color:var(--ink-soft);font-family:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:9px;cursor:pointer;transition:.15s}
+.segmented .seg:hover{color:var(--court)}
+.segmented .seg.active{background:var(--court);color:#fff;box-shadow:0 3px 10px rgba(13,79,60,.25)}
+.rules-pin{position:sticky;top:56px;z-index:90;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  background:var(--court);color:#fff;border-radius:12px;padding:11px 18px;margin:18px 0 8px;box-shadow:0 6px 20px rgba(13,79,60,.22);font-size:13.5px}
+.rules-pin .rp-tag{font-family:'Fraunces',serif;font-weight:600;font-size:13px;letter-spacing:.4px;color:var(--accent);text-transform:uppercase}
+.rules-pin .rp-item{opacity:.95}
+.rules-pin .rp-item b{font-weight:700;color:#fff}
+.rules-pin .rp-sep{width:1px;height:16px;background:rgba(255,255,255,.28)}
+@media print{.rules-pin{display:none !important}}
+@media(max-width:640px){.rules-pin{top:0;font-size:12.5px;gap:6px 10px;padding:10px 14px}.rules-pin .rp-sep{display:none}}
+
+/* ===== STANDINGS TABLE ===== */
+.table-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+.table-card .thead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--cream)}
+.table-card .thead h3{font-size:18px}
+.table-scroll{overflow-x:auto}
+table.standings{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+table.standings th{text-align:left;padding:12px 16px;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line);background:var(--cream)}
+table.standings th.num,table.standings td.num{text-align:center}
+table.standings td{padding:11px 16px;border-bottom:1px solid var(--line)}
+table.standings tr:last-child td{border-bottom:none}
+table.standings tr:hover td{background:var(--cream)}
+table.standings .rank{font-weight:600;color:var(--court);width:30px}
+table.standings .rank.top{color:var(--accent)}
+table.standings input{border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:6px;font-size:14px;width:100%;font-family:inherit;color:var(--ink)}
+table.standings input:hover{border-color:var(--line)}
+table.standings input:focus{outline:none;border-color:var(--court);background:var(--cream)}
+table.standings td.num input{text-align:center}
+.del-row{background:none;border:none;color:#c4756b;font-size:18px;opacity:.5;transition:.2s}
+.del-row:hover{opacity:1}
+
+.empty-state{text-align:center;padding:70px 24px;color:var(--ink-soft)}
+.empty-state .big{font-size:48px;margin-bottom:14px;opacity:.4}
+.empty-state h3{font-size:22px;color:var(--ink);margin-bottom:8px}
+
+.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:30px}
+.saved-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;transition:.2s;position:relative}
+.saved-card:hover{border-color:var(--court);box-shadow:var(--shadow)}
+.saved-card .type-tag{font-size:11px;font-weight:600;color:var(--clay);text-transform:uppercase;letter-spacing:.5px}
+.saved-card h4{font-size:17px;font-family:'Fraunces',serif;margin:6px 0 4px}
+.saved-card .meta{font-size:12px;color:var(--ink-soft)}
+.saved-card .x{position:absolute;top:12px;right:12px;background:none;border:none;color:#c4756b;opacity:.4;font-size:18px}
+.saved-card .x:hover{opacity:1}
+
+/* ===== PRICING ===== */
+.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;padding:10px 0 80px}
+.price-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px;position:relative;transition:.25s}
+.price-card.featured{border:2px solid var(--court);transform:scale(1.02)}
+.price-card .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);color:#3d2e00;font-size:12px;font-weight:600;padding:5px 16px;border-radius:20px}
+.price-card h3{font-size:24px;margin-bottom:6px}
+.price-card .price{font-size:42px;font-family:'Fraunces',serif;font-weight:600;color:var(--court);margin:10px 0}
+.price-card .price small{font-size:15px;color:var(--ink-soft);font-family:'Outfit',sans-serif;font-weight:400}
+.price-card ul{list-style:none;margin:22px 0;display:flex;flex-direction:column;gap:11px}
+.price-card li{font-size:14px;color:var(--ink-soft);display:flex;gap:9px;align-items:flex-start}
+.price-card li::before{content:'✓';color:var(--court);font-weight:700;flex-shrink:0}
+.price-card li.off{opacity:.4}
+.price-card li.off::before{content:'—';color:var(--ink-soft)}
+.price-card button{width:100%;margin-top:8px}
+
+/* ===== TIPS ===== */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;padding:10px 0 80px}
+.tip{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.25s}
+.tip:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.tip .top{height:6px;background:var(--clay)}
+.tip .body{padding:24px}
+.tip .cat{font-size:12px;font-weight:600;color:var(--clay);letter-spacing:.5px;text-transform:uppercase}
+.tip h3{font-size:21px;margin:8px 0 10px}
+.tip p{font-size:14px;color:var(--ink-soft)}
+
+/* ===== MODAL ===== */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(13,36,32,.5);backdrop-filter:blur(4px);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex;animation:fade .25s}
+.modal{background:var(--cream);border-radius:var(--radius);max-width:420px;width:100%;padding:36px;position:relative;box-shadow:var(--shadow-lg)}
+.modal h2{font-size:28px;margin-bottom:6px}
+.modal .sub{color:var(--ink-soft);font-size:14px;margin-bottom:24px}
+.modal .field{margin-bottom:16px}
+.modal .field label{margin-bottom:0}
+.modal .close{position:absolute;top:18px;right:20px;background:none;border:none;font-size:24px;color:var(--ink-soft)}
+.modal .switch{text-align:center;margin-top:18px;font-size:14px;color:var(--ink-soft)}
+.modal .switch a{color:var(--court);font-weight:500;cursor:pointer}
+.modal .btn-primary{width:100%;margin-top:8px}
+.note{background:#fdf6e3;border:1px solid #f0e2b8;color:#8a6d1a;padding:11px 14px;border-radius:var(--radius-sm);font-size:13px;margin-top:16px}
+
+/* ===== FOOTER ===== */
+footer{background:var(--court);color:var(--cream);margin-top:60px;padding:50px 24px 30px}
+.foot-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.foot-inner .logo{color:var(--cream)}
+.foot-col h4{font-size:14px;font-weight:600;margin-bottom:14px;color:var(--accent)}
+.foot-col a{display:block;font-size:14px;color:rgba(245,241,232,.7);padding:4px 0;transition:.2s}
+.foot-col a:hover{color:var(--cream)}
+.foot-bottom{max-width:1200px;margin:36px auto 0;padding-top:20px;border-top:1px solid rgba(245,241,232,.15);font-size:13px;color:rgba(245,241,232,.6);text-align:center}
+
+@media(max-width:820px){
+  .menu-toggle{display:block;margin-left:auto}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--cream);padding:14px;border-bottom:1px solid var(--line);gap:4px}
+  .nav-links.open{display:flex}
+  .nav-links a,.nav-links .btn-login{width:100%;text-align:center}
+  .foot-inner{grid-template-columns:1fr;gap:28px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <a href="#" class="logo" data-nav="home"><span class="ball"></span>Dvorec</a>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a data-nav="home" class="active">Úvod</a>
+      <a data-nav="tournaments">Turnaje</a>
+      <a data-nav="leagues">Ligy</a>
+      <a data-nav="stats">Statistiky</a>
+      <a data-nav="tips">Rady &amp; tipy</a>
+      <a data-nav="pricing">Členství</a>
+      <button class="btn-login" id="openLogin">Přihlásit se</button>
+    </div>
+  </nav>
+</header>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <span class="hero-tag">🎾 Turnaje · ligy · statistiky</span>
+    <h1>Vytvoř svůj turnaj.<br>Hraj svou <em>ligu</em>.</h1>
+    <p>Kompletní platforma pro tenisové turnaje a ligy. Pavouci, tabulky, automatické losování zápasů a statistiky hráčů — vše na jednom místě.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" data-nav="tournaments">Vytvořit turnaj</button>
+      <button class="btn-ghost" data-nav="leagues">Založit ligu</button>
+    </div>
+  </section>
+
+  <div class="features">
+    <div class="feature" data-nav="tournaments">
+      <div class="ic">🏆</div><h3>Turnajové pavouky</h3>
+      <p>Vyřazovací systém s automatickým posunem vítězů. Nebo si vytvoř prázdný pavouk a vyplň ho ručně.</p>
+    </div>
+    <div class="feature" data-nav="tournaments">
+      <div class="ic">📋</div><h3>Prázdné tabulky</h3>
+      <p>Vlastní tabulky a rozpisy, které si vyplníš podle sebe. Skupiny, žebříčky, cokoliv potřebuješ.</p>
+    </div>
+    <div class="feature" data-nav="leagues">
+      <div class="ic">⚙️</div><h3>Automatické ligy</h3>
+      <p>Systém každý-s-každým automaticky vylosuje všechny zápasy a počítá pořadí.</p>
+      <span class="pro">PRO</span>
+    </div>
+    <div class="feature" data-nav="stats">
+      <div class="ic">📊</div><h3>Statistiky hráčů</h3>
+      <p>Bilance výher a proher, forma, vzájemné zápasy a archiv odehraných turnajů.</p>
+      <span class="pro">PRO</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOURNAMENTS ===== -->
+<div class="page" id="page-tournaments">
+  <div class="sec-head">
+    <span class="eyebrow">Turnaje</span>
+    <h2>Sestav turnaj</h2>
+    <p>Zvol formát: základní skupiny s navazujícím pavoukem, nebo rovnou jen vyřazovací pavouk.</p>
+  </div>
+
+  <div class="segmented" id="fmtToggle">
+    <button class="seg active" id="mGroups">🎾 Skupiny + pavouk</button>
+    <button class="seg" id="mBracket">🏆 Jen pavouk</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="field grow">
+      <label><span class="step-badge">1</span> Hráči (každý na nový řádek)</label>
+      <textarea id="grpPlayers" placeholder="Novák&#10;Svoboda&#10;Dvořák&#10;Černý&#10;Procházka&#10;Kučera&#10;Veselý&#10;Horák"></textarea>
+    </div>
+    <div class="field">
+      <label>Název turnaje</label>
+      <input id="grpName" placeholder="Klubový turnaj" value="Klubový turnaj">
+    </div>
+    <div class="field mode-groups">
+      <label>Počet skupin</label>
+      <select id="grpCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+    </div>
+    <div class="field mode-bracket" style="display:none">
+      <label>Velikost prázdného pavouka</label>
+      <select id="grpEmptySize"><option value="4">4 hráči</option><option value="8" selected>8 hráčů</option><option value="16">16 hráčů</option><option value="32">32 hráčů</option></select>
+    </div>
+    <div class="field">
+      <label>Pravidla (sety)</label>
+      <select id="grpRules">
+        <option value="bo3" selected>2 vítězné sety (max 3)</option>
+        <option value="1">1 set</option>
+        <option value="bo5">3 vítězné sety (max 5)</option>
+        <option value="stb">2 sety + super tiebreak</option>
+        <option value="pro8">Pro set do 8</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Hra do</label>
+      <select id="grpGames"><option value="6" selected>6 gamů</option><option value="5">5 gamů</option><option value="4">4 gamy</option></select>
+    </div>
+    <div class="field mode-groups">
+      <label>Počet kurtů</label>
+      <input id="grpCourts" type="number" min="1" max="20" value="3" style="width:90px">
+    </div>
+    <div class="checkbox-row"><input type="checkbox" id="grpSilver" checked><label for="grpSilver" style="margin:0">Stříbrný pavouk (poražení ze zlatého)</label></div>
+    <div class="checkbox-row mode-groups"><input type="checkbox" id="grpShuffle" checked><label for="grpShuffle" style="margin:0">Náhodné rozlosování</label></div>
+    <div class="checkbox-row mode-bracket" style="display:none"><input type="checkbox" id="grpSeedShuffle"><label for="grpSeedShuffle" style="margin:0">Náhodné nasazení</label></div>
+    <button class="btn-sm" id="genGroups">Vylosovat skupiny</button>
+    <button class="btn-sm alt mode-bracket" id="grpEmptyBtn" style="display:none">Prázdný pavouk</button>
+  </div>
+
+  <div id="rulesPin" class="rules-pin">
+    <span class="rp-tag">Pravidla turnaje</span>
+    <span class="rp-item" id="rpName">Klubový turnaj</span>
+    <span class="rp-sep"></span>
+    <span class="rp-item"><b id="rpFormat">2 vítězné sety (max 3)</b></span>
+    <span class="rp-item" id="rpGamesItem">do <b id="rpGames">6</b> gamů</span>
+    <span class="rp-sep"></span>
+    <span class="rp-item" id="rpCourtsItem"><b>3</b> kurty</span>
+  </div>
+
+  <div id="printZone">
+    <div id="groupsArea"></div>
+    <div id="scheduleArea"></div>
+    <div id="groupActions"></div>
+    <div id="groupBracketArea"></div>
+  </div>
+
+  <div id="legacyQuick" style="display:none">
+  <div class="sec-head" style="padding-top:46px">
+    <span class="eyebrow">Bez skupin</span>
+    <h2>Rychlý vyřazovací pavouk</h2>
+    <p>Vygeneruj pavouk přímo ze seznamu hráčů, nebo prázdný pavouk k ručnímu vyplnění. Volitelně se stříbrným pavoukem pro poražené z 1. kola.</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="field grow">
+      <label>Hráči (každý na nový řádek) — nebo nech prázdné pro prázdný pavouk</label>
+      <textarea id="playerList" placeholder="Novák&#10;Svoboda&#10;Dvořák&#10;Černý"></textarea>
+    </div>
+    <div class="field">
+      <label>Velikost prázdného pavouka</label>
+      <select id="emptySize">
+        <option value="4">4 hráči</option>
+        <option value="8" selected>8 hráčů</option>
+        <option value="16">16 hráčů</option>
+        <option value="32">32 hráčů</option>
+      </select>
+    </div>
+    <div class="checkbox-row"><input type="checkbox" id="seedShuffle"><label for="seedShuffle" style="margin:0">Náhodné nasazení</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="silverOpt"><label for="silverOpt" style="margin:0">+ stříbrný pavouk</label></div>
+    <button class="btn-sm" id="genBracket">Vygenerovat pavouk</button>
+    <button class="btn-sm alt" id="emptyBracket">Prázdný pavouk</button>
+  </div>
+
+  <div id="bracketArea"></div>
+  </div>
+
+  <div class="sec-head" style="padding-top:30px">
+    <span class="eyebrow">Vlastní tabulka</span>
+    <h2>Prázdná tabulka</h2>
+    <p>Vytvoř tabulku se zadaným počtem hráčů. Buňky jsou editovatelné — klikni a piš.</p>
+  </div>
+  <div class="toolbar">
+    <div class="field">
+      <label>Název tabulky</label>
+      <input id="tblName" placeholder="Skupina A" value="Skupina A">
+    </div>
+    <div class="field">
+      <label>Počet hráčů</label>
+      <select id="tblRows">
+        <option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
+      </select>
+    </div>
+    <button class="btn-sm" id="genTable">Vytvořit tabulku</button>
+    <button class="btn-sm outline" id="addTableRow">+ řádek</button>
+  </div>
+  <div id="tableArea"></div>
+</div>
+
+<!-- ===== LEAGUES ===== -->
+<div class="page" id="page-leagues">
+  <div class="sec-head">
+    <span class="eyebrow">Ligy</span>
+    <h2>Vlastní liga každý&nbsp;s&nbsp;každým</h2>
+    <p>Zadej hráče a systém automaticky vylosuje všechny zápasy. Zapisuj výsledky a pořadí se přepočítá samo.</p>
+  </div>
+  <div class="toolbar">
+    <div class="field grow">
+      <label>Hráči ligy (každý na nový řádek)</label>
+      <textarea id="leaguePlayers" placeholder="Novák&#10;Svoboda&#10;Dvořák&#10;Černý"></textarea>
+    </div>
+    <div class="field">
+      <label>Body za výhru</label>
+      <input id="winPts" type="number" value="2" min="1" style="width:90px">
+    </div>
+    <button class="btn-sm" id="genLeague">Vylosovat ligu</button>
+  </div>
+  <div id="leagueArea"></div>
+</div>
+
+<!-- ===== STATS ===== -->
+<div class="page" id="page-stats">
+  <div class="sec-head">
+    <span class="eyebrow">Statistiky</span>
+    <h2>Přehled hráčů</h2>
+    <p>Ukázka statistik. V plné verzi se napojí na databázi a počítá se z reálných zápasů.</p>
+  </div>
+  <div class="table-card">
+    <div class="thead"><h3>Žebříček hráčů</h3><span style="font-size:13px;color:var(--ink-soft)">ukázková data</span></div>
+    <div class="table-scroll">
+      <table class="standings">
+        <thead><tr><th>#</th><th>Hráč</th><th class="num">Z</th><th class="num">V</th><th class="num">P</th><th class="num">Úspěšnost</th><th class="num">ELO</th><th>Forma</th></tr></thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TIPS ===== -->
+<div class="page" id="page-tips">
+  <div class="sec-head">
+    <span class="eyebrow">Rady &amp; tipy</span>
+    <h2>Pro organizátory i hráče</h2>
+  </div>
+  <div class="tips-grid" id="tipsGrid"></div>
+</div>
+
+<!-- ===== PRICING ===== -->
+<div class="page" id="page-pricing">
+  <div class="sec-head">
+    <span class="eyebrow">Členství</span>
+    <h2>Vyber si plán</h2>
+    <p>Začni zdarma. Přejdi na vyšší plán, až budeš chtít automatické ligy a statistiky.</p>
+  </div>
+  <div class="pricing">
+    <div class="price-card">
+      <h3>Hobby</h3>
+      <div class="price">Zdarma</div>
+      <ul>
+        <li>Neomezené pavouky</li>
+        <li>Prázdné tabulky</li>
+        <li>1 aktivní turnaj</li>
+        <li class="off">Automatické ligy</li>
+        <li class="off">Statistiky hráčů</li>
+      </ul>
+      <button class="btn-ghost" id="openReg1">Začít zdarma</button>
+    </div>
+    <div class="price-card featured">
+      <span class="badge">Nejoblíbenější</span>
+      <h3>Klub</h3>
+      <div class="price">199 Kč<small>/měsíc</small></div>
+      <ul>
+        <li>Vše z Hobby</li>
+        <li>Neomezené turnaje</li>
+        <li>Automatické ligy</li>
+        <li>Statistiky &amp; ELO</li>
+        <li>Archiv turnajů</li>
+      </ul>
+      <button class="btn-primary" id="openReg2">Vyzkoušet Klub</button>
+    </div>
+    <div class="price-card">
+      <h3>Profi</h3>
+      <div class="price">499 Kč<small>/měsíc</small></div>
+      <ul>
+        <li>Vše z Klubu</li>
+        <li>Vlastní branding</li>
+        <li>Export dat &amp; PDF</li>
+        <li>Více organizátorů</li>
+        <li>Přednostní podpora</li>
+      </ul>
+      <button class="btn-ghost" id="openReg3">Kontaktovat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <button class="close" id="closeModal">&times;</button>
+    <h2 id="modalTitle">Přihlásit se</h2>
+    <p class="sub" id="modalSub">Vítej zpátky na Dvorci.</p>
+    <div class="field" id="nameField" style="display:none">
+      <label>Jméno</label><input type="text" placeholder="Tvoje jméno">
+    </div>
+    <div class="field"><label>E-mail</label><input type="email" placeholder="ty@email.cz"></div>
+    <div class="field"><label>Heslo</label><input type="password" placeholder="••••••••"></div>
+    <button class="btn-primary" id="modalSubmit">Přihlásit se</button>
+    <div class="switch" id="modalSwitch">Nemáš účet? <a id="toggleMode">Zaregistruj se</a></div>
+    <div class="note">⚠️ Toto je vizuální ukázka. Skutečné přihlašování vyžaduje backend a databázi — viz poznámky k projektu.</div>
+  </div>
+</div>
+
+<!-- ===== SCORE MODAL ===== -->
+<div class="modal-bg" id="scoreModal">
+  <div class="modal" style="max-width:400px">
+    <button class="close" id="closeScore">&times;</button>
+    <h2 style="font-size:25px">Zápis výsledku</h2>
+    <p class="sub" id="scoreMatchup"></p>
+    <div id="setRows"></div>
+    <button class="btn-sm outline" id="addSet" style="margin-top:6px">+ přidat set</button>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn-sm outline" id="qwA" style="flex:1;font-size:13px"></button>
+      <button class="btn-sm outline" id="qwB" style="flex:1;font-size:13px"></button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn-primary" id="saveScore" style="flex:1;margin:0">Uložit výsledek</button>
+      <button class="btn-sm outline" id="clearScore">Vymazat</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <div>
+      <div class="logo"><span class="ball"></span>Dvorec</div>
+      <p style="margin-top:14px;font-size:14px;color:rgba(245,241,232,.7);max-width:300px">Tenisová turnajová platforma pro kluby, ligy i amatérské hráče.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Produkt</h4>
+      <a data-nav="tournaments">Turnaje</a><a data-nav="leagues">Ligy</a><a data-nav="stats">Statistiky</a><a data-nav="pricing">Členství</a>
+    </div>
+    <div class="foot-col">
+      <h4>Zdroje</h4>
+      <a data-nav="tips">Rady &amp; tipy</a><a>Nápověda</a><a>Kontakt</a>
+    </div>
+  </div>
+  <div class="foot-bottom">© 2026 Dvorec · Ukázková aplikace</div>
+</footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+
+  /* ---- NAVIGATION ---- */
+  function nav(id){
+    $$('.page').forEach(p=>p.classList.remove('active'));
+    const pg=$('#page-'+id); if(pg)pg.classList.add('active');
+    $$('.nav-links a').forEach(a=>a.classList.toggle('active',a.dataset.nav===id));
+    $('#navLinks').classList.remove('open');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-nav]');
+    if(t){e.preventDefault();nav(t.dataset.nav);}
+  });
+  $('#menuToggle').onclick=()=>$('#navLinks').classList.toggle('open');
+
+  /* ---- AUTH MODAL ---- */
+  let isReg=false;
+  const openModal=reg=>{isReg=reg;updateModal();$('#authModal').classList.add('open');};
+  const updateModal=()=>{
+    $('#modalTitle').textContent=isReg?'Vytvořit účet':'Přihlásit se';
+    $('#modalSub').textContent=isReg?'Zaregistruj se a začni pořádat turnaje.':'Vítej zpátky na Dvorci.';
+    $('#nameField').style.display=isReg?'flex':'none';
+    $('#modalSubmit').textContent=isReg?'Zaregistrovat se':'Přihlásit se';
+    $('#modalSwitch').innerHTML=isReg?'Už máš účet? <a id="toggleMode">Přihlas se</a>':'Nemáš účet? <a id="toggleMode">Zaregistruj se</a>';
+    $('#toggleMode').onclick=()=>{isReg=!isReg;updateModal();};
+  };
+  $('#openLogin').onclick=()=>openModal(false);
+  ['#openReg1','#openReg2','#openReg3'].forEach(s=>{const el=$(s);if(el)el.onclick=()=>openModal(true);});
+  $('#closeModal').onclick=()=>$('#authModal').classList.remove('open');
+  $('#authModal').onclick=e=>{if(e.target===$('#authModal'))$('#authModal').classList.remove('open');};
+  $('#modalSubmit').onclick=()=>{alert('Vizuální ukázka — pro skutečné účty je potřeba backend.');};
+
+  /* ====== BRACKET ENGINE (hlavní + stříbrný pavouk) ====== */
+  let mainRounds=[], silverRounds=[], silverOn=false, isEmptyMode=false;
+  const BYE='__BYE__';                 // trvale prázdné místo (volný los)
+  const real=x=>x&&x!==BYE;            // je to skutečný hráč?
+  const nextPow2=n=>{let p=1;while(p<n)p*=2;return p;};
+  const roundLabel=(total,r)=>{
+    const left=Math.pow(2,total-1-r);
+    return {1:'Finále',2:'Semifinále',4:'Čtvrtfinále',8:'Osmifinále',16:'Kolo 16'}[left]||(left*2)+' hráčů';
+  };
+
+  // standardní pavoukový klíč: kdo je nasazený do kterého místa (1 a 2 do opačných polovin atd.)
+  function seedTemplate(K){
+    let s=[1];
+    while(s.length<K){const n=s.length*2,out=[];s.forEach(v=>{out.push(v);out.push(n+1-v);});s=out;}
+    return s; // s[místo] = pořadí 1..K
+  }
+
+  // vytvoří kostru pavouka; s hráči se prázdná místa zaplní volnými losy (BYE), bez hráčů zůstanou prázdná (ruční vyplnění)
+  function makeRounds(size,players){
+    const fill=players?BYE:null;
+    const slots=players?players.slice():[];
+    while(slots.length<size)slots.push(fill);
+    let rs=[],first=[];
+    for(let i=0;i<size;i+=2)first.push({a:slots[i],b:slots[i+1],winner:null,sets:[]});
+    rs.push(first);
+    let c=first.length;
+    while(c>1){c/=2;rs.push(Array.from({length:c},()=>({a:null,b:null,winner:null,sets:[]})));}
+    return rs;
+  }
+
+  // posune skutečné vítěze i volné losy dál; hráč NEpostoupí proti dosud nedohranému zápasu
+  function advance(rs){
+    for(let r=0;r<rs.length;r++){
+      rs[r].forEach(m=>{
+        const aR=real(m.a),bR=real(m.b),aB=m.a===BYE,bB=m.b===BYE;
+        if(aR&&bB)m.winner=m.a;          // soupeř je volný los -> postup
+        else if(bR&&aB)m.winner=m.b;
+        else if(aB&&bB)m.winner=BYE;      // celý zápas prázdný
+        // skutečný vs. skutečný = vítěz podle skóre; skutečný vs. nedohráno (null) = čeká se
+        if(m.winner&&m.winner!==m.a&&m.winner!==m.b&&m.winner!==BYE)m.winner=null;
+      });
+      if(r<rs.length-1)rs[r].forEach((m,i)=>{
+        const t=rs[r+1][Math.floor(i/2)],slot=i%2===0?'a':'b';
+        t[slot]=m.winner||null;           // postupuje hráč nebo BYE; nedohráno zůstává null
+        if(t.winner&&t.winner!==t.a&&t.winner!==t.b&&t.winner!==BYE)t.winner=null;
+      });
+    }
+  }
+
+  // poražení z 1. kola pavouka mainRs se rozsadí do silverRs podle pavoukového klíče
+  function feedLosersToSilver(mainRs, silverRs){
+    if(!silverRs.length)return;
+    const K=mainRs[0].length, tpl=seedTemplate(K), r0=silverRs[0];
+    mainRs[0].forEach((mm,i)=>{
+      const slot=tpl.indexOf(i+1), sm=r0[Math.floor(slot/2)], side=slot%2===0?'a':'b';
+      let val;
+      if(real(mm.a)&&real(mm.b))val=mm.winner?(mm.winner===mm.a?mm.b:mm.a):null; // poražený, nebo se ještě čeká
+      else val=BYE;                       // volný los v hlavním = do stříbrného nikdo nepadá
+      sm[side]=val;
+      if(sm.winner&&sm.winner!==sm.a&&sm.winner!==sm.b&&sm.winner!==BYE)sm.winner=null;
+    });
+    advance(silverRs);
+  }
+  function feedSilver(){ if(silverOn) feedLosersToSilver(mainRounds, silverRounds); }
+
+  function buildBracket(names,empty){
+    const size=empty?empty:nextPow2(names.length);
+    mainRounds=makeRounds(size,empty?null:names);
+    silverOn=$('#silverOpt').checked&&size>=4;
+    silverRounds=silverOn?makeRounds(size/2,null):[];
+    if(!empty){ advance(mainRounds); feedSilver(); }
+    renderBrackets(empty);
+  }
+
+  /* --- zápis výsledku po setech (obecné: libovolný zápas + callback) --- */
+  const RULES={
+    '1':{label:'1 set',sets:1,win:1},
+    'bo3':{label:'2 vítězné sety (max 3)',sets:3,win:2},
+    'bo5':{label:'3 vítězné sety (max 5)',sets:5,win:3},
+    'stb':{label:'2 sety + super tiebreak',sets:3,win:2,superTB:true},
+    'pro8':{label:'Pro set do 8',sets:1,win:1}
+  };
+  const currentRules=()=>RULES[($('#grpRules')&&$('#grpRules').value)||'bo3']||RULES.bo3;
+  let scoreM=null, scoreAfter=null, scoreSets=[], scoreNames=['',''], curRules=RULES.bo3, curFmt='';
+  function openScore(m, afterFn){
+    if(!real(m.a)||!real(m.b))return;
+    scoreM=m; scoreAfter=afterFn||null; scoreNames=[m.a,m.b];
+    curRules=currentRules();
+    const rk=($('#grpRules')&&$('#grpRules').value)||'bo3';
+    const gpr=($('#grpGames')&&$('#grpGames').value)||'6';
+    curFmt=curRules.label+(rk==='pro8'?'':' · do '+gpr+' gamů');
+    scoreSets=(m.sets&&m.sets.length)?m.sets.map(s=>[s[0],s[1],s[2]||'']):Array.from({length:curRules.sets},()=>['','','']);
+    $('#scoreMatchup').textContent=m.a+'  vs  '+m.b+'  ·  '+curFmt;
+    $('#qwA').textContent='Skreč – '+m.a;
+    $('#qwB').textContent='Skreč – '+m.b;
+    renderSetRows();
+    $('#scoreModal').classList.add('open');
+  }
+  function renderSetRows(){
+    const inStyle='width:100%;box-sizing:border-box;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:6px;font-family:inherit';
+    const tbStyle='width:100%;box-sizing:border-box;text-align:center;padding:9px 4px;border:1.5px solid var(--line);border-radius:6px;font-family:inherit;color:var(--ink-soft);font-size:12px';
+    let h='<div style="display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr) 64px;gap:7px;align-items:center">'+
+      '<span></span>'+
+      '<span style="font-size:12px;font-weight:600;color:var(--ink-soft);text-align:center">'+scoreNames[0]+'</span>'+
+      '<span style="font-size:12px;font-weight:600;color:var(--ink-soft);text-align:center">'+scoreNames[1]+'</span>'+
+      '<span style="font-size:11px;font-weight:600;color:var(--ink-soft);text-align:center">tiebreak</span>';
+    scoreSets.forEach((s,si)=>{
+      const lbl=(curRules.superTB&&si===2)?'S.TB':'Set '+(si+1);
+      h+='<span style="font-size:13px;color:var(--ink-soft)">'+lbl+'</span>'+
+         '<input data-si="'+si+'" data-side="0" value="'+s[0]+'" inputmode="numeric" maxlength="2" style="'+inStyle+'">'+
+         '<input data-si="'+si+'" data-side="1" value="'+s[1]+'" inputmode="numeric" maxlength="2" style="'+inStyle+'">'+
+         '<input data-si="'+si+'" data-side="2" value="'+(s[2]||'')+'" inputmode="numeric" maxlength="5" placeholder="–" title="výsledek tiebreaku, např. 13:11 nebo body poraženého" style="'+tbStyle+'">';
+    });
+    h+='</div><p style="font-size:11px;color:var(--ink-soft);margin-top:8px">Tiebreak: zadej celé skóre (např. 13:11) nebo jen body poraženého (11). Nech prázdné, pokud tiebreak nebyl.</p>';
+    $('#setRows').innerHTML=h;
+    $$('#setRows input').forEach(el=>el.oninput=()=>{
+      const side=+el.dataset.side;
+      const v=side===2 ? el.value.replace(/[^0-9:\-]/g,'') : el.value.replace(/[^0-9]/g,'');
+      if(v!==el.value)el.value=v;
+      scoreSets[+el.dataset.si][side]=v;
+    });
+  }
+  function closeScore(){$('#scoreModal').classList.remove('open');}
+  function applyAndClose(){const fn=scoreAfter;closeScore();scoreM=null;scoreAfter=null;if(fn)fn();}
+
+  function renderOne(rs,which,empty,note,origin,blank){
+    const title=which==='silver'?'Stříbrný pavouk':'Hlavní pavouk (zlatý)';
+    let h='<div class="bracket-block"><h3 class="bracket-heading'+(which==='silver'?' silver':'')+'">'+title+'</h3>';
+    const noteTxt = note!==undefined ? note : (which==='silver'
+        ? 'Poražení z 1. kola hlavního pavouka, rozsazení podle pavoukového klíče (sousední dvojice se rozdělí).'
+        : (!empty ? 'Klikni na zápas a zapiš výsledek po setech.' : ''));
+    if(noteTxt) h+='<p class="bracket-note">'+noteTxt+'</p>';
+    h+='<div class="bracket-wrap"><div class="bracket">';
+    rs.forEach((round,ri)=>{
+      h+='<div class="round"><div class="round-title">'+roundLabel(rs.length,ri)+'</div><div class="matches">';
+      round.forEach((m,i)=>{
+        const editable=!blank&&!empty&&real(m.a)&&real(m.b);
+        h+='<div class="match'+(editable?' editable':'')+'"'+(editable?' data-w="'+which+'" data-r="'+ri+'" data-i="'+i+'"':'')+'><div class="card">';
+        ['a','b'].forEach(slot=>{
+          const name=m[slot],isWin=real(m.winner)&&m.winner===name;
+          const winCls=which==='silver'?' winner-s':' winner';
+          let cls='slot'+(isWin?winCls:'')+((!real(name)&&!blank)?' empty':'')+(blank?' blankline':'');
+          let sc='';
+          if(!blank&&!empty&&m.sets&&m.sets.length)sc=m.sets.map(set=>{
+            const g=set[slot==='a'?0:1];
+            if(g===''||g==null)return '';
+            const ga=+set[0],gb=+set[1],tb=set[2];
+            const winsSet=(slot==='a')?ga>gb:gb>ga;
+            let sup='';
+            if(tb&&tb!==''&&winsSet){const ns=(''+tb).match(/\d+/g);sup=ns?(ns.length>=2?Math.min(+ns[0],+ns[1]):ns[0]):'';}
+            return sup!==''?(g+'<sup>'+sup+'</sup>'):(''+g);
+          }).filter(v=>v!=='').join('&nbsp;');
+          const badge=(origin&&real(name)&&origin[name])?'<span class="seed">'+origin[name]+'</span>':'';
+          const disp=real(name)?name:(blank?'':'volné místo');
+          if(empty){
+            h+='<div class="'+cls+'">'+badge+'<input class="seedname pname" data-w="'+which+'" data-r="'+ri+'" data-i="'+i+'" data-s="'+slot+'" placeholder="hráč" value="'+(real(name)?name:'')+'"><span class="score">—</span></div>';
+          }else if(blank){
+            const nb=Math.max(1,(currentRules&&currentRules().sets)||3);
+            const boxes='<span class="scoreboxes">'+Array.from({length:nb}).map(()=>'<span class="sbox"></span>').join('')+'</span>';
+            h+='<div class="'+cls+'">'+badge+'<span class="pname">'+disp+'</span>'+boxes+'</div>';
+          }else{
+            h+='<div class="'+cls+'">'+badge+'<span class="pname">'+disp+'</span><span class="score">'+sc+'</span></div>';
+          }
+        });
+        h+='</div></div>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div></div>';
+    const champ=rs[rs.length-1][0].winner;
+    if(real(champ)&&!empty&&!blank){
+      const c=which==='silver'?'champ silver':'champ';
+      const label=which==='silver'?'🥈 Vítěz stříbrného pavouka: ':'🏆 Vítěz: ';
+      h+='<div class="'+c+'">'+label+champ+'</div>';
+    }
+    h+='</div>';
+    return h;
+  }
+
+  function renderBrackets(empty){
+    isEmptyMode=empty;
+    const area=$('#bracketArea');
+    let h=renderOne(mainRounds,'main',empty);
+    if(silverOn)h+=renderOne(silverRounds,'silver',empty);
+    h+='<div class="noprint" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--ink-soft)">Tisk:</span><button class="btn-sm outline" id="qPrintFilled">🖨 Vyplněný pavouk</button><button class="btn-sm outline" id="qPrintBlank">🖨 Prázdný pavouk</button></div>';
+    area.innerHTML=h;
+    if(!empty)area.querySelectorAll('.match.editable').forEach(el=>el.onclick=()=>{
+      const which=el.dataset.w, rs=which==='silver'?silverRounds:mainRounds;
+      const m=rs[+el.dataset.r][+el.dataset.i];
+      openScore(m, ()=>{ if(which==='main'){advance(mainRounds);feedSilver();} else advance(silverRounds); renderBrackets(isEmptyMode); });
+    });
+    if(empty)area.querySelectorAll('.seedname').forEach(el=>el.oninput=()=>{
+      const rs=el.dataset.w==='silver'?silverRounds:mainRounds;
+      rs[+el.dataset.r][+el.dataset.i][el.dataset.s]=el.value||null;
+    });
+    $('#qPrintFilled').onclick=printQuick;
+    $('#qPrintBlank').onclick=printQuickBlank;
+  }
+  function printQuick(){
+    let h=renderOne(mainRounds,'main',false,'',null);
+    if(silverOn&&silverRounds.length)h+=renderOne(silverRounds,'silver',false,'',null);
+    printHTML(h, tName()+' — pavouk');
+  }
+  function printQuickBlank(){
+    let h=renderOne(blankCopy(mainRounds),'main',false,'',null,true);
+    if(silverOn&&silverRounds.length)h+=renderOne(blankCopy(silverRounds),'silver',false,'',null,true);
+    printHTML(h, tName()+' — prázdný pavouk');
+  }
+
+  /* obsluha okna se skóre */
+  $('#closeScore').onclick=closeScore;
+  $('#scoreModal').onclick=e=>{if(e.target===$('#scoreModal'))closeScore();};
+  $('#addSet').onclick=()=>{scoreSets.push(['','','']);renderSetRows();};
+  $('#clearScore').onclick=()=>{scoreM.sets=[];scoreM.winner=null;applyAndClose();};
+  $('#qwA').onclick=()=>{scoreM.sets=[];scoreM.winner=scoreM.a;applyAndClose();};
+  $('#qwB').onclick=()=>{scoreM.sets=[];scoreM.winner=scoreM.b;applyAndClose();};
+  $('#saveScore').onclick=()=>{
+    const sets=scoreSets.filter(s=>s[0]!==''||s[1]!=='').map(s=>{
+      let tb=(s[2]||'');
+      const ns=tb.match(/\d+/g);
+      if(ns&&ns.length>=2)tb=Math.max(+ns[0],+ns[1])+':'+Math.min(+ns[0],+ns[1]); // celé skóre vítěz:poražený
+      else if(ns&&ns.length===1)tb=ns[0];                                         // jen body poraženého
+      else tb='';
+      return [s[0],s[1],tb];
+    });
+    if(!sets.length){alert('Zadej aspoň jeden set, nebo použij skreč.');return;}
+    let aw=0,bw=0;
+    sets.forEach(s=>{if(s[0]!==''&&s[1]!==''){const x=+s[0],y=+s[1];if(x>y)aw++;else if(y>x)bw++;}});
+    if(aw===bw){alert('Výsledek nemá vítěze — zkontroluj skóre setů.');return;}
+    const need=curRules.win;
+    if(Math.max(aw,bw)<need){alert('Podle pravidel „'+curFmt+'“ musí vítěz získat '+(need===1?'1 set':need+' sety')+'.');return;}
+    scoreM.sets=sets;scoreM.winner=aw>bw?scoreM.a:scoreM.b;
+    applyAndClose();
+  };
+
+  $('#genBracket').onclick=()=>{
+    let names=$('#playerList').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(names.length<2){alert('Zadej aspoň 2 hráče, nebo použij Prázdný pavouk.');return;}
+    if($('#silverOpt').checked&&nextPow2(names.length)<4){alert('Stříbrný pavouk potřebuje aspoň 4 hráče.');}
+    if($('#seedShuffle').checked)for(let i=names.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[names[i],names[j]]=[names[j],names[i]];}
+    buildBracket(names,null);
+  };
+  $('#emptyBracket').onclick=()=>buildBracket([],+$('#emptySize').value);
+
+  /* ====== SKUPINOVÝ TURNAJ (skupiny -> zlatý + stříbrný pavouk) ====== */
+  let groups=[], gMain=[], gSilver=[];
+
+  // každý s každým ve skupině (kruhová metoda)
+  function roundRobin(players){
+    let arr=players.slice();
+    if(arr.length%2)arr.push(BYE);
+    const n=arr.length, fx=[];
+    for(let r=0;r<n-1;r++){
+      for(let i=0;i<n/2;i++){
+        const a=arr[i], b=arr[n-1-i];
+        if(real(a)&&real(b))fx.push({a,b,winner:null,sets:[]});
+      }
+      arr.splice(1,0,arr.pop());
+    }
+    return fx;
+  }
+
+  // tabulka skupiny: body, výhry, rozdíl setů, rozdíl her
+  function groupStandings(g){
+    const st={};
+    g.players.forEach(p=>st[p]={p,played:0,wins:0,losses:0,setW:0,setL:0,gmW:0,gmL:0,pts:0});
+    g.fixtures.forEach(m=>{
+      if(!real(m.winner))return;
+      const A=st[m.a],B=st[m.b];A.played++;B.played++;
+      let aS=0,bS=0;
+      (m.sets||[]).forEach(s=>{const x=+s[0],y=+s[1];A.gmW+=x;A.gmL+=y;B.gmW+=y;B.gmL+=x;if(x>y)aS++;else if(y>x)bS++;});
+      A.setW+=aS;A.setL+=bS;B.setW+=bS;B.setL+=aS;
+      if(m.winner===m.a){A.wins++;A.pts+=2;B.losses++;}else{B.wins++;B.pts+=2;A.losses++;}
+    });
+    return Object.values(st).sort((a,b)=>
+      b.pts-a.pts || b.wins-a.wins || (b.setW-b.setL)-(a.setW-a.setL) || (b.gmW-b.gmL)-(a.gmW-a.gmL) || a.p.localeCompare(b.p));
+  }
+
+  function genGroups(){
+    let names=$('#grpPlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    const G=+$('#grpCount').value;
+    if(names.length<G*2){alert('Pro '+G+' skupiny zadej aspoň '+(G*2)+' hráčů.');return;}
+    if($('#grpShuffle').checked)for(let i=names.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[names[i],names[j]]=[names[j],names[i]];}
+    // hadová distribuce -> vyvážené skupiny
+    const buckets=Array.from({length:G},()=>[]);
+    let dir=1,gi=0;
+    names.forEach(nm=>{buckets[gi].push(nm);gi+=dir;if(gi===G){gi=G-1;dir=-1;}else if(gi<0){gi=0;dir=1;}});
+    const L='ABCDEFGH';
+    groups=buckets.map((pl,i)=>({name:'Skupina '+L[i],players:pl,fixtures:roundRobin(pl)}));
+    gMain=[];gSilver=[];
+    buildSchedule(false);
+    renderGroups();renderSchedule();renderGroupActions();$('#groupBracketArea').innerHTML='';
+    updateRulesPin();
+  }
+
+  /* připnuté okénko s pravidly turnaje — drží se na očích a aktualizuje se podle menu */
+  function updateRulesPin(){
+    if(!$('#rulesPin'))return;
+    const rk=($('#grpRules')&&$('#grpRules').value)||'bo3';
+    const r=RULES[rk]||RULES.bo3;
+    $('#rpName').textContent=($('#grpName').value||'Turnaj').trim();
+    $('#rpFormat').textContent=r.label;
+    if(rk==='pro8'){$('#rpGamesItem').style.display='none';}
+    else{$('#rpGamesItem').style.display='';$('#rpGames').textContent=($('#grpGames')&&$('#grpGames').value)||'6';}
+    const c=Math.max(1,+(($('#grpCourts')&&$('#grpCourts').value)||3));
+    $('#rpCourtsItem').innerHTML='<b>'+c+'</b> '+courtsWord(c);
+    // kurty se týkají jen skupinového rozpisu
+    $('#rpCourtsItem').style.display=(tourMode==='bracket')?'none':'';
+    $('#rpCourtsItem').previousElementSibling.style.display=(tourMode==='bracket')?'none':'';
+  }
+
+  /* ===== režim turnaje: skupiny+pavouk / jen pavouk ===== */
+  let tourMode='groups';
+  let bMain=[], bSilver=[], bSilverOn=false, bEmpty=false;
+  function setTourMode(m){
+    tourMode=m;
+    $('#mGroups').classList.toggle('active',m==='groups');
+    $('#mBracket').classList.toggle('active',m==='bracket');
+    document.querySelectorAll('.mode-groups').forEach(e=>e.style.display=(m==='groups')?'':'none');
+    document.querySelectorAll('.mode-bracket').forEach(e=>e.style.display=(m==='bracket')?'':'none');
+    $('#genGroups').textContent=(m==='groups')?'Vylosovat skupiny':'Vylosovat pavouk';
+    // vyčistit výstupy při přepnutí
+    $('#groupsArea').innerHTML='';$('#scheduleArea').innerHTML='';$('#groupActions').innerHTML='';$('#groupBracketArea').innerHTML='';
+    groups=[];gMain=[];gSilver=[];bMain=[];bSilver=[];
+    updateRulesPin();
+  }
+  function genDirectBracket(empty){
+    let names=$('#grpPlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!empty){
+      if(names.length<2){alert('Zadej aspoň 2 hráče (nebo zvol Prázdný pavouk).');return;}
+      if($('#grpSeedShuffle').checked)for(let i=names.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[names[i],names[j]]=[names[j],names[i]];}
+    }
+    const size=empty?empty:nextPow2(names.length);
+    bMain=makeRounds(size, empty?null:names);
+    bSilverOn=$('#grpSilver').checked&&size>=4;
+    bSilver=bSilverOn?makeRounds(size/2,null):[];
+    if(!empty){ advance(bMain); feedLosersToSilver(bMain,bSilver); }
+    bEmpty=!!empty;
+    $('#groupsArea').innerHTML='';$('#scheduleArea').innerHTML='';$('#groupActions').innerHTML='';
+    renderDirectBracket();
+    updateRulesPin();
+  }
+  function renderDirectBracket(){
+    let h=renderOne(bMain,'main',bEmpty);
+    if(bSilverOn)h+=renderOne(bSilver,'silver',bEmpty);
+    h+='<div class="noprint" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-size:13px;font-weight:600;color:var(--ink-soft)">Tisk:</span><button class="btn-sm outline" id="bPrintFilled">🖨 Vyplněný pavouk</button><button class="btn-sm outline" id="bPrintBlank">🖨 Prázdný pavouk</button></div>';
+    $('#groupBracketArea').innerHTML=h;
+    const area=$('#groupBracketArea');
+    if(!bEmpty)area.querySelectorAll('.match.editable').forEach(el=>el.onclick=()=>{
+      const which=el.dataset.w, rs=which==='silver'?bSilver:bMain;
+      const m=rs[+el.dataset.r][+el.dataset.i];
+      openScore(m, ()=>{ if(which==='main'){advance(bMain);feedLosersToSilver(bMain,bSilver);} else advance(bSilver); renderDirectBracket(); });
+    });
+    if(bEmpty)area.querySelectorAll('.seedname').forEach(el=>el.oninput=()=>{
+      const rs=el.dataset.w==='silver'?bSilver:bMain;
+      rs[+el.dataset.r][+el.dataset.i][el.dataset.s]=el.value||null;
+    });
+    $('#bPrintFilled').onclick=()=>{let x=renderOne(bMain,'main',false,'',null);if(bSilverOn&&bSilver.length)x+=renderOne(bSilver,'silver',false,'',null);printHTML(x,tName()+' — pavouk');};
+    $('#bPrintBlank').onclick=()=>{let x=renderOne(blankCopy(bMain),'main',false,'',null,true);if(bSilverOn&&bSilver.length)x+=renderOne(blankCopy(bSilver),'silver',false,'',null,true);printHTML(x,tName()+' — prázdný pavouk');};
+  }
+
+  /* --- rozlosování zápasů skupin na kurty (do vln bez konfliktu hráčů) --- */
+  let schedule=[];
+  const courtsWord=n=>n===1?'kurt':(n>=2&&n<=4?'kurty':'kurtů');
+  function buildSchedule(shuffle){
+    const courts=Math.max(1,+$('#grpCourts').value||1);
+    const all=[];
+    groups.forEach(g=>g.fixtures.forEach(m=>all.push(m)));
+    if(shuffle)for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]];}
+    const remaining=all.slice(), waves=[];
+    while(remaining.length){
+      const wave=[], used=new Set();
+      for(let i=0;i<remaining.length&&wave.length<courts;){
+        const m=remaining[i];
+        if(!used.has(m.a)&&!used.has(m.b)){wave.push(m);used.add(m.a);used.add(m.b);remaining.splice(i,1);}
+        else i++;
+      }
+      waves.push(wave);
+    }
+    schedule=waves;
+  }
+  function renderSchedule(){
+    const area=$('#scheduleArea');
+    if(!schedule.length){area.innerHTML='';return;}
+    const courts=Math.max(1,+$('#grpCourts').value||1);
+    let h='<div class="sec-head" style="padding:30px 0 8px"><span class="eyebrow">Rozpis na kurty</span><h2 style="font-size:26px">Kurtový rozpis — '+courts+' '+courtsWord(courts)+'</h2><p>Zápasy skupin rozlosované do vln; v jedné vlně nehraje nikdo dvakrát. Klikni na zápas a zapiš výsledek.</p></div>';
+    h+='<div class="noprint" style="margin-bottom:14px"><button class="btn-sm outline" id="reshuffleCourts">🎾 Přelosovat kurty</button></div>';
+    schedule.forEach((wave,wi)=>{
+      h+='<div class="wave-card"><div class="wave-head">'+(wi+1)+'. vlna</div>';
+      wave.forEach((m,ci)=>{
+        const done=real(m.winner);
+        const res=done?(m.sets&&m.sets.length?m.sets.map(s=>s[0]+'-'+s[1]+(s[2]&&s[2]!==''?'('+s[2]+')':'')).join(' '):'skreč'):'zapsat';
+        h+='<div class="court-row" data-w="'+wi+'" data-c="'+ci+'"><span class="court-no">Kurt '+(ci+1)+'</span>'+
+           '<span class="cmatch"><b style="'+(m.winner===m.a?'font-weight:700':'font-weight:500')+'">'+m.a+'</b> <span style="color:var(--ink-soft)">vs</span> <b style="'+(m.winner===m.b?'font-weight:700':'font-weight:500')+'">'+m.b+'</b></span>'+
+           '<span class="cres'+(done?'':' todo')+'">'+res+'</span></div>';
+      });
+      h+='</div>';
+    });
+    area.innerHTML=h;
+    $('#reshuffleCourts').onclick=()=>{buildSchedule(true);renderSchedule();};
+    area.querySelectorAll('.court-row').forEach(el=>el.onclick=()=>{
+      const m=schedule[+el.dataset.w][+el.dataset.c];
+      openScore(m, ()=>{renderGroups();renderSchedule();});
+    });
+  }
+
+  function renderGroups(){
+    let h='<div class="qual-legend"><span>📋 Všichni hráči postoupí do zlatého pavouka. Poražení z 1. kola pak spadnou do stříbrného (útěcha).</span></div><div class="groups-grid">';
+    groups.forEach((g,gi)=>{
+      const st=groupStandings(g);
+      h+='<div class="group-card"><div class="ghead"><h3>'+g.name+'</h3><span class="gcnt">'+g.players.length+' hráčů</span></div>';
+      h+='<table class="gstand"><thead><tr><th></th><th>Hráč</th><th class="n">Z</th><th class="n">V</th><th class="n">P</th><th class="n">Sety</th><th class="n">Skóre</th><th class="n">Body</th></tr></thead><tbody>';
+      st.forEach((row,i)=>{
+        h+='<tr><td class="pos">'+(i+1)+'</td><td>'+row.p+'</td><td class="n">'+row.played+'</td><td class="n">'+row.wins+'</td><td class="n">'+row.losses+'</td><td class="n">'+row.setW+':'+row.setL+'</td><td class="n">'+row.gmW+':'+row.gmL+'</td><td class="n"><strong>'+row.pts+'</strong></td></tr>';
+      });
+      h+='</tbody></table><div class="gfix">';
+      g.fixtures.forEach((m,mi)=>{
+        const done=real(m.winner);
+        const res=done?(m.sets&&m.sets.length?m.sets.map(s=>s[0]+'-'+s[1]+(s[2]&&s[2]!==''?'('+s[2]+')':'')).join(' '):'skreč'):'zapsat';
+        h+='<div class="gm" data-g="'+gi+'" data-m="'+mi+'"><span class="nm r" style="'+(m.winner===m.a?'font-weight:600':'')+'">'+m.a+'</span><span class="res'+(done?'':' todo')+'">'+res+'</span><span class="nm" style="'+(m.winner===m.b?'font-weight:600':'')+'">'+m.b+'</span></div>';
+      });
+      h+='</div></div>';
+    });
+    h+='</div>';
+    $('#groupsArea').innerHTML=h;
+    $$('#groupsArea .gm').forEach(el=>el.onclick=()=>{
+      const m=groups[+el.dataset.g].fixtures[+el.dataset.m];
+      openScore(m, ()=>{renderGroups();renderSchedule();});
+    });
+  }
+
+  function renderGroupActions(){
+    if(!groups.length){$('#groupActions').innerHTML='';return;}
+    const allDone=groups.every(g=>g.fixtures.every(m=>real(m.winner)));
+    $('#groupActions').innerHTML='<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 26px">'+
+      '<button class="big-cta" id="makeBrackets"><span class="step-badge" style="background:rgba(255,255,255,.25)">3</span>Vytvořit pavouky ze skupin</button>'+
+      '<button class="btn-sm outline" id="printBtn" style="padding:13px 20px">🖨 Stáhnout / tisk</button>'+
+      '<span style="font-size:13px;color:var(--ink-soft)">'+(allDone?'Všechny skupiny dohrané ✓':'Jde to i s rozehranými skupinami — vezme se aktuální pořadí v tabulkách.')+'</span></div>';
+    $('#makeBrackets').onclick=makeBracketsFromGroups;
+    $('#printBtn').onclick=printTournament;
+  }
+
+  // vytiskne libovolné vygenerované HTML (přes dočasný prvek #printTmp = přímý potomek body)
+  function printHTML(bodyHTML, title){
+    document.querySelectorAll('#printTmp').forEach(n=>n.remove());
+    const tmp=document.createElement('div');tmp.id='printTmp';
+    const d=new Date().toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'});
+    tmp.innerHTML='<div class="print-only-title"><h1>'+title+'</h1><div class="psub">Dvorec · '+d+'</div></div>'+bodyHTML;
+    document.body.appendChild(tmp);
+    // každý pavouk automaticky zmenšit, ať se vejde celý na jednu stránku (landscape A4)
+    const availW=1030, availH=620; // px, využitelná plocha stránky s rezervou na nadpis
+    tmp.querySelectorAll('.bracket-wrap').forEach(wrap=>{
+      const br=wrap.querySelector('.bracket'); if(!br)return;
+      const bw=br.scrollWidth, bh=br.scrollHeight; if(!bw||!bh)return;
+      const s=Math.min(1, availW/bw, availH/bh);
+      br.style.transformOrigin='top left';
+      if(s<1)br.style.transform='scale('+s+')';
+      wrap.style.width=Math.ceil(bw*s)+'px';
+      wrap.style.height=Math.ceil(bh*s)+'px';
+      wrap.style.overflow='hidden';
+    });
+    document.body.classList.add('printmode');
+    let done=false;
+    const cleanup=()=>{if(done)return;done=true;document.body.classList.remove('printmode');tmp.remove();window.removeEventListener('afterprint',cleanup);};
+    window.addEventListener('afterprint',cleanup);
+    window.print();
+    setTimeout(cleanup,1500);
+  }
+  // prázdná kopie pavouka: 1. kolo s nasazenými hráči, zbytek prázdný, bez výsledků
+  function blankCopy(rounds){
+    return rounds.map((round,ri)=>round.map(m=>({a:ri===0?m.a:null,b:ri===0?m.b:null,winner:null,sets:[]})));
+  }
+  const tName=()=>($('#grpName').value||'Turnaj').trim();
+  function printTournament(){
+    // snímek aktuálně vykreslených oblastí (skupiny + rozpis + pavouky)
+    const h=($('#groupsArea').innerHTML||'')+($('#scheduleArea').innerHTML||'')+($('#groupBracketArea').innerHTML||'');
+    printHTML(h, tName());
+  }
+  function printBrackets(){
+    let h=renderOne(gMain,'main',false,'',gOriginMain);
+    if(gSilver.length)h+=renderOne(gSilver,'silver',false,'',gOriginSilver);
+    printHTML(h, tName()+' — pavouky');
+  }
+  function printBlankBrackets(){
+    let h=renderOne(blankCopy(gMain),'main',false,'',gOriginMain,true);
+    if(gSilver.length)h+=renderOne(blankCopy(gSilver),'silver',false,'',gOriginSilver,true);
+    printHTML(h, tName()+' — prázdný pavouk');
+  }
+
+  // rozsadí nasazené z pole {p,g} do pavouka podle klíče a rozdělí spoluhráče ze skupiny
+  function declash(flat,groupOf){
+    const np=flat.length/2;
+    for(let p=0;p<np;p++){
+      const a=flat[2*p],b=flat[2*p+1];
+      if(real(a)&&real(b)&&groupOf[a]===groupOf[b]){
+        for(let q=0;q<np;q++){
+          if(q===p)continue;
+          const c=flat[2*q],d=flat[2*q+1];
+          if(!real(c))continue;
+          const okP=groupOf[a]!==groupOf[c];
+          const okQ=!real(d)||groupOf[b]!==groupOf[d];
+          if(okP&&okQ){flat[2*p+1]=c;flat[2*q]=b;break;}
+        }
+      }
+    }
+  }
+  function seedBracket(pool){
+    const size=nextPow2(pool.length), tpl=seedTemplate(size), flat=new Array(size).fill(BYE), groupOf={};
+    pool.forEach((e,k)=>{const slot=tpl.indexOf(k+1);flat[slot]=e.p;groupOf[e.p]=e.g;});
+    declash(flat,groupOf);
+    return makeRounds(size,flat);
+  }
+
+  let gOriginMain={}, gOriginSilver={};
+  function makeBracketsFromGroups(){
+    const ranked=groups.map((g,gi)=>({gi,st:groupStandings(g)}));
+    const maxSize=Math.max(...groups.map(g=>g.players.length));
+    const L='ABCDEFGH';
+    const tiers=[];
+    gOriginMain={};
+    for(let tier=0;tier<maxSize;tier++){
+      ranked.forEach(r=>{
+        const row=r.st[tier]; if(!row)return;
+        (tiers[tier]=tiers[tier]||[]).push({p:row.p,g:r.gi});
+        gOriginMain[row.p]=L[r.gi]+(tier+1); // např. A1 = vítěz skupiny A
+      });
+    }
+    const pool=tiers.flat().filter(Boolean); // všichni hráči, nasazení podle umístění ve skupinách
+    gMain=seedBracket(pool); advance(gMain);
+    gOriginSilver=gOriginMain; // poražení mají stejný původ
+    const wantSilver=$('#grpSilver').checked && gMain[0].length>=2;
+    gSilver = wantSilver ? makeRounds(gMain[0].length,null) : [];
+    if(gSilver.length) feedLosersToSilver(gMain,gSilver);
+    renderGroupBrackets();
+    setTimeout(()=>$('#groupBracketArea').scrollIntoView({behavior:'smooth',block:'start'}),60);
+  }
+
+  function renderGroupBrackets(){
+    const silverOff = !$('#grpSilver').checked;
+    let h='<div class="sec-head" style="padding:24px 0 8px"><span class="eyebrow">Vyřazovací část</span><h2 style="font-size:30px">Pavouky ze skupin</h2></div>';
+    h+=renderOne(gMain,'main',false,'Všichni ze skupin, nasazení podle umístění (odznak = skupina a pořadí). Spoluhráči ze stejné skupiny jsou rozsazeni od sebe. Klikni na zápas a zapiš výsledek.',gOriginMain);
+    if(gSilver.length)h+=renderOne(gSilver,'silver',false,'Útěcha — poražení z 1. kola zlatého pavouka sem padají automaticky, rozsazení podle pavoukového klíče.',gOriginSilver);
+    else if(silverOff)h+='<p class="bracket-note" style="margin-top:10px">Stříbrný pavouk (útěcha) je vypnutý — zapni ho v nastavení a vytvoř pavouky znovu.</p>';
+    // tisk POD pavouky
+    h+='<div class="noprint" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+       '<span style="font-size:13px;font-weight:600;color:var(--ink-soft)">Tisk pavouka:</span>'+
+       '<button class="btn-sm outline" id="printFilledBtn">🖨 Vyplněný pavouk</button>'+
+       '<button class="btn-sm outline" id="printBlankBtn">🖨 Prázdný pavouk (k vyplnění)</button></div>';
+    const area=$('#groupBracketArea');area.innerHTML=h;
+    $('#printFilledBtn').onclick=printBrackets;
+    $('#printBlankBtn').onclick=printBlankBrackets;
+    area.querySelectorAll('.match.editable').forEach(el=>{
+      const which=el.dataset.w, rs=which==='silver'?gSilver:gMain;
+      const m=rs[+el.dataset.r][+el.dataset.i];
+      el.onclick=()=>openScore(m, ()=>{
+        if(which==='main'){ advance(gMain); if(gSilver.length) feedLosersToSilver(gMain,gSilver); }
+        else advance(gSilver);
+        renderGroupBrackets();
+      });
+    });
+  }
+
+  $('#genGroups').onclick=()=>{ tourMode==='groups' ? genGroups() : genDirectBracket(false); };
+  $('#mGroups').onclick=()=>setTourMode('groups');
+  $('#mBracket').onclick=()=>setTourMode('bracket');
+  $('#grpEmptyBtn').onclick=()=>genDirectBracket(+$('#grpEmptySize').value);
+  $('#grpPlayers').value='Novák\nSvoboda\nDvořák\nČerný\nProcházka\nKučera\nVeselý\nHorák\nMareš\nPokorný\nKrál\nBeneš';
+
+  /* ====== CUSTOM EMPTY TABLE ====== */
+  let tableData=[];
+  function buildTable(rows){
+    tableData=Array.from({length:rows},()=>({name:'',z:'',v:'',p:'',pts:''}));
+    renderTable();
+  }
+  function renderTable(){
+    const name=$('#tblName').value||'Tabulka';
+    let h='<div class="table-card"><div class="thead"><h3>'+name+'</h3><span style="font-size:13px;color:var(--ink-soft)">editovatelné · klikni a piš</span></div><div class="table-scroll"><table class="standings"><thead><tr><th>#</th><th>Hráč</th><th class="num">Z</th><th class="num">V</th><th class="num">P</th><th class="num">Body</th><th></th></tr></thead><tbody>';
+    tableData.forEach((row,i)=>{
+      h+='<tr><td class="rank'+(i===0?' top':'')+'">'+(i+1)+'</td>'+
+        '<td><input data-i="'+i+'" data-k="name" value="'+row.name+'" placeholder="jméno hráče"></td>'+
+        '<td class="num"><input data-i="'+i+'" data-k="z" value="'+row.z+'"></td>'+
+        '<td class="num"><input data-i="'+i+'" data-k="v" value="'+row.v+'"></td>'+
+        '<td class="num"><input data-i="'+i+'" data-k="p" value="'+row.p+'"></td>'+
+        '<td class="num"><input data-i="'+i+'" data-k="pts" value="'+row.pts+'"></td>'+
+        '<td class="num"><button class="del-row" data-del="'+i+'">×</button></td></tr>';
+    });
+    h+='</tbody></table></div></div>';
+    $('#tableArea').innerHTML=h;
+    $$('#tableArea input').forEach(el=>el.oninput=()=>{tableData[+el.dataset.i][el.dataset.k]=el.value;});
+    $$('#tableArea .del-row').forEach(el=>el.onclick=()=>{tableData.splice(+el.dataset.del,1);renderTable();});
+  }
+  $('#genTable').onclick=()=>buildTable(+$('#tblRows').value);
+  $('#addTableRow').onclick=()=>{if(!tableData.length)buildTable(1);else{tableData.push({name:'',z:'',v:'',p:'',pts:''});renderTable();}};
+  $('#tblName').oninput=()=>{if(tableData.length)renderTable();};
+
+  /* ====== LEAGUE (round-robin) ====== */
+  function genLeague(){
+    let names=$('#leaguePlayers').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    const winPts=+$('#winPts').value||2;
+    if(names.length<2){alert('Zadej aspoň 2 hráče.');return;}
+    // circle method
+    let arr=names.slice();
+    if(arr.length%2)arr.push('— volno —');
+    const n=arr.length,roundsN=n-1,half=n/2;
+    let fixtures=[];
+    for(let r=0;r<roundsN;r++){
+      let games=[];
+      for(let i=0;i<half;i++){
+        const home=arr[i],away=arr[n-1-i];
+        if(home!=='— volno —'&&away!=='— volno —')games.push({home,away,hs:'',as:'',done:false});
+      }
+      fixtures.push(games);
+      arr.splice(1,0,arr.pop());
+    }
+    renderLeague(names,fixtures,winPts);
+  }
+  function renderLeague(players,fixtures,winPts){
+    // standings
+    const stats={};players.forEach(p=>stats[p]={z:0,v:0,p:0,pts:0});
+    fixtures.flat().forEach(g=>{if(g.done&&g.hs!==''&&g.as!==''){
+      stats[g.home].z++;stats[g.away].z++;
+      if(+g.hs>+g.as){stats[g.home].v++;stats[g.home].pts+=winPts;stats[g.away].p++;}
+      else if(+g.as>+g.hs){stats[g.away].v++;stats[g.away].pts+=winPts;stats[g.home].p++;}
+    }});
+    const sorted=players.slice().sort((a,b)=>stats[b].pts-stats[a].pts||stats[b].v-stats[a].v);
+    let h='<div class="table-card"><div class="thead"><h3>Tabulka ligy</h3><span style="font-size:13px;color:var(--ink-soft)">přepočítává se z výsledků</span></div><div class="table-scroll"><table class="standings"><thead><tr><th>#</th><th>Hráč</th><th class="num">Z</th><th class="num">V</th><th class="num">P</th><th class="num">Body</th></tr></thead><tbody>';
+    sorted.forEach((p,i)=>{const s=stats[p];h+='<tr><td class="rank'+(i===0?' top':'')+'">'+(i+1)+'</td><td>'+p+'</td><td class="num">'+s.z+'</td><td class="num">'+s.v+'</td><td class="num">'+s.p+'</td><td class="num"><strong>'+s.pts+'</strong></td></tr>';});
+    h+='</tbody></table></div></div>';
+    // fixtures
+    h+='<div class="sec-head" style="padding:20px 0 14px"><h2 style="font-size:24px">Rozpis zápasů</h2><p>Vyplň skóre a klikni „zapsat". Celkem '+fixtures.flat().length+' zápasů v '+fixtures.length+' kolech.</p></div>';
+    fixtures.forEach((games,ri)=>{
+      h+='<div class="table-card"><div class="thead"><h3 style="font-size:16px">'+(ri+1)+'. kolo</h3></div><div style="padding:8px 0">';
+      games.forEach((g,gi)=>{
+        h+='<div style="display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap">'+
+          '<span style="flex:1;min-width:90px;text-align:right;font-weight:500">'+g.home+'</span>'+
+          '<input data-r="'+ri+'" data-g="'+gi+'" data-s="hs" value="'+g.hs+'" style="width:46px;text-align:center;padding:6px;border:1.5px solid var(--line);border-radius:6px">'+
+          '<span style="color:var(--ink-soft)">:</span>'+
+          '<input data-r="'+ri+'" data-g="'+gi+'" data-s="as" value="'+g.as+'" style="width:46px;text-align:center;padding:6px;border:1.5px solid var(--line);border-radius:6px">'+
+          '<span style="flex:1;min-width:90px;font-weight:500">'+g.away+'</span>'+
+          '<button class="btn-sm '+(g.done?'outline':'')+'" data-done-r="'+ri+'" data-done-g="'+gi+'" style="padding:7px 14px">'+(g.done?'✓ zapsáno':'zapsat')+'</button>'+
+          '</div>';
+      });
+      h+='</div></div>';
+    });
+    $('#leagueArea').innerHTML=h;
+    $$('#leagueArea input').forEach(el=>el.oninput=()=>{fixtures[+el.dataset.r][+el.dataset.g][el.dataset.s]=el.value;});
+    $$('#leagueArea [data-done-r]').forEach(el=>el.onclick=()=>{
+      const g=fixtures[+el.dataset.doneR][+el.dataset.doneG];
+      if(g.hs===''||g.as===''){alert('Vyplň skóre obou hráčů.');return;}
+      g.done=true;renderLeague(players,fixtures,winPts);
+    });
+  }
+  $('#genLeague').onclick=genLeague;
+
+  /* ====== DEMO STATS ====== */
+  const demo=[['Tomáš Berdych',24,19,5,2100],['Petra Kvitová',22,17,5,2040],['Jan Novák',20,13,7,1890],['Lucie Šafářová',18,11,7,1820],['Radek Štěpánek',19,10,9,1760],['Marek Dvořák',16,7,9,1690]];
+  function form(){return Array.from({length:5},()=>Math.random()>.4?'V':'P').map(x=>'<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:4px;font-size:11px;font-weight:600;margin-right:3px;background:'+(x==='V'?'var(--court)':'#d8c4be')+';color:'+(x==='V'?'#fff':'#7a4a40')+'">'+x+'</span>').join('');}
+  $('#statsBody').innerHTML=demo.map((d,i)=>{const pct=Math.round(d[2]/d[1]*100);return '<tr><td class="rank'+(i===0?' top':'')+'">'+(i+1)+'</td><td style="font-weight:500">'+d[0]+'</td><td class="num">'+d[1]+'</td><td class="num">'+d[2]+'</td><td class="num">'+d[3]+'</td><td class="num">'+pct+'%</td><td class="num">'+d[4]+'</td><td>'+form()+'</td></tr>';}).join('');
+
+  /* ====== TIPS ====== */
+  const tips=[
+    ['Organizace','Jak nasadit hráče do pavouka','Nejsilnější hráče rozsaď tak, aby se potkali až v závěru. Nasazení 1 a 2 patří do opačných polovin pavouka.'],
+    ['Systémy','Skupiny vs. vyřazovací systém','Vyřazovací systém je rychlý, ale jedna porážka končí turnaj. Skupiny zaručí každému víc zápasů — ideální pro menší akce.'],
+    ['Systémy','Co je stříbrný pavouk','Útěchová větev pro hráče, kteří prohráli první kolo. Pádají do samostatného pavouka a hrají dál — každý si tak zahraje víc než jen jeden zápas.'],
+    ['Ligy','Kolik kol má liga každý s každým','Při sudém počtu hráčů odehraje každý (n−1) zápasů. Lichý počet znamená, že v každém kole má jeden hráč volno.'],
+    ['Trénink','Rozcvička před zápasem','5–10 minut dynamického protažení a pár výměn od základní čáry sníží riziko zranění a zlepší první gamy.'],
+    ['Taktika','Čti soupeřův servis','Sleduj nadhoz míčku — jeho pozice často prozradí směr podání dřív, než soupeř udeří.'],
+    ['Pravidla','Tiebreak ve zkratce','Hraje se do 7 bodů s rozdílem 2. Servis se po prvním bodu střídá po dvou podáních, strany se mění po každých 6 bodech.']
+  ];
+  $('#tipsGrid').innerHTML=tips.map(t=>'<div class="tip"><div class="top"></div><div class="body"><span class="cat">'+t[0]+'</span><h3>'+t[1]+'</h3><p>'+t[2]+'</p></div></div>').join('');
+
+  /* init */
+  buildBracket(['Novák','Svoboda','Dvořák','Černý','Procházka','Kučera','Veselý','Horák'],null);
+  buildTable(4);
+  setTourMode('groups');
+  genGroups();
+  // připnuté okénko s pravidly se aktualizuje při každé změně v menu
+  ['grpName','grpRules','grpGames','grpCourts'].forEach(id=>{
+    const el=$('#'+id); if(el){el.addEventListener('input',updateRulesPin);el.addEventListener('change',updateRulesPin);}
+  });
+  updateRulesPin();
+})();
+</script>
+</body>
+</html>
